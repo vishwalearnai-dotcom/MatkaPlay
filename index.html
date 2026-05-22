@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MatkaPlay Predictor - Premium Analysis & Simulation Dashboard</title>
+    <!-- Force unregister any stale service workers from this host to prevent asset hijacking -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                for (let registration of registrations) {
+                    registration.unregister().then(function(success) {
+                        if (success) {
+                            console.log('Stale ServiceWorker unregistered successfully. Reloading.');
+                            window.location.reload(true);
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-dice-d20 logo-icon"></i>
+                <div class="logo-text">
+                    <h1>MatkaPlay</h1>
+                    <span>PREDICTOR PRO</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <div class="menu-label">Active Market</div>
+                <div class="market-selector-buttons">
+                    <button class="market-btn active" data-market="Kalyan">
+                        <i class="fa-solid fa-chart-line"></i> Kalyan
+                    </button>
+                    <button class="market-btn" data-market="Main Bazar">
+                        <i class="fa-solid fa-bolt"></i> Main Bazar
+                    </button>
+                    <button class="market-btn" data-market="Milan Day">
+                        <i class="fa-solid fa-sun"></i> Milan Day
+                    </button>
+                    <button class="market-btn" data-market="Mahadevi">
+                        <i class="fa-solid fa-gem"></i> Mahadevi
+                    </button>
+                </div>
+
+                <div class="menu-label">Navigation</div>
+                <ul class="nav-links">
+                    <li class="active" data-section="dashboard">
+                        <i class="fa-solid fa-gauge"></i> Dashboard
+                    </li>
+                    <li data-section="backtester">
+                        <i class="fa-solid fa-flask"></i> Backtest Engine
+                    </li>
+                    <li data-section="data-manager">
+                        <i class="fa-solid fa-database"></i> History Manager
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="sync-online-btn" class="primary-btn btn-sm w-100" style="margin-bottom: 8px;">
+                    <i class="fa-solid fa-rotate sync-icon"></i> Sync Live Results
+                </button>
+                <button id="reset-db-btn" class="secondary-btn btn-sm w-100">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Seed Data
+                </button>
+                <div class="version-tag">v1.2.0 (Stable)</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Bar -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h2 id="current-market-title">Kalyan Market Dashboard</h2>
+                    <p>Advanced statistical models & mathematical prediction engine</p>
+                </div>
+                <div class="header-actions">
+                    <div class="live-status-badge">
+                        <span class="pulse-dot"></span>
+                        <span id="market-status-text">Kalyan Live</span>
+                    </div>
+                    <div class="date-badge">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span id="current-time-display">May 21, 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Section 1: Dashboard Panel -->
+            <section id="section-dashboard" class="content-section active">
+                
+                <!-- Quick Analytics Statistics Strip -->
+                <div class="stats-strip">
+                    <div class="stat-card glass-card last-result-card">
+                        <div class="card-glow"></div>
+                        <div class="stat-icon"><i class="fa-solid fa-award"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Last Result</span>
+                            <div class="result-display" id="last-result-value">--- - -- - ---</div>
+                            <span class="stat-sublabel" id="last-result-date">Loading...</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glass-card hot-cold-card">
+                        <div class="card-glow"></div>
+                        <div class="stat-icon"><i class="fa-solid fa-fire"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Hot Digits (Jodi)</span>
+                            <div class="hot-digits-container" id="hot-digits-list">
+                                <!-- Hot digits populated by JS -->
+                            </div>
+                            <span class="stat-sublabel">Most frequent past 60 draws</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glass-card gap-card">
+                        <div class="card-glow"></div>
+                        <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Cold Digits (Gaps)</span>
+                            <div class="cold-digits-container" id="cold-digits-list">
+                                <!-- Cold digits populated by JS -->
+                            </div>
+                            <span class="stat-sublabel">Dormant digits (longest gaps)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two-Column Layout -->
+                <div class="dashboard-grid">
+                    
+                    <!-- Left Column: Prediction Playground -->
+                    <div class="dashboard-col col-left">
+                        <div class="panel-card glass-card">
+                            <div class="card-glow"></div>
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-compass-drafting text-accent"></i> Prediction Playground</h3>
+                                <p>Apply math formulas to generate prediction points</p>
+                            </div>
+                            
+                            <div class="panel-body">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="predict-date"><i class="fa-regular fa-calendar-days"></i> Target Date</label>
+                                        <input type="date" id="predict-date">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="predict-formula"><i class="fa-solid fa-calculator"></i> Calculation Formula</label>
+                                        <select id="predict-formula">
+                                            <option value="date_touch" selected>Date-wise Touch Scheme (Date digits + cuts)</option>
+                                            <option value="yesterday_sum">Yesterday's Open-Close Sum (OTC math)</option>
+                                            <option value="weekly_repeat">Weekly Repeat Pattern (Weekday line)</option>
+                                            <option value="panel_multiplier">Panel Digit Multiplier (Advanced panel calc)</option>
+                                            <option value="custom">Custom Formula Builder (Create your own)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Custom Formula Input (Hidden by default) -->
+                                <div class="form-group hidden-field" id="custom-formula-group">
+                                    <label for="custom-formula-input"><i class="fa-solid fa-code"></i> Formula Expression</label>
+                                    <input type="text" id="custom-formula-input" placeholder="e.g. (Open + Close) * 3 % 10" value="(Open + Close) * 2">
+                                    <small class="form-hint">Supported variables: <code>Open</code>, <code>Close</code>, <code>Jodi</code>, <code>Date</code>, <code>Month</code>. Arithmetic: +, -, *, /, %</small>
+                                </div>
+
+                                <!-- Known Open Single Input (Optional) -->
+                                <div class="form-group" id="known-open-group" style="margin-top: 0.5rem;">
+                                    <label for="predict-known-open"><i class="fa-solid fa-key text-accent"></i> Known Open Single (Optional)</label>
+                                    <div id="live-draw-alert" class="live-draw-status hidden-field"></div>
+                                    <input type="text" id="predict-known-open" placeholder="e.g. 9 (Leave blank if not declared yet)" maxlength="1" pattern="^[0-9]$">
+                                    <small class="form-hint">If today's Open single is already declared, enter it here to calculate Close results and generate Jodis starting with this digit.</small>
+                                </div>
+
+                                <button id="generate-predictions-btn" class="primary-btn w-100">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Calculate Predictions
+                                </button>
+
+                                <hr class="divider">
+
+                                <!-- Prediction Results Panel -->
+                                <div class="prediction-results-box">
+                                    <h4 class="box-title">Calculated Prediction Output</h4>
+                                    <div class="formula-info-text" id="active-formula-desc">
+                                        Select parameters and click Calculate to view mathematical touchpoints.
+                                    </div>
+
+                                    <div class="predictions-display-grid">
+                                        <div class="prediction-result-card glow-purple">
+                                            <span class="pred-label" id="pred-touch-digits-label">Touch Digits (OTC)</span>
+                                            <div class="pred-values" id="pred-touch-digits">--</div>
+                                            <span class="pred-hint" id="pred-touch-digits-hint">Play open & close singles</span>
+                                        </div>
+                                        <div class="prediction-result-card glow-green">
+                                            <span class="pred-label" id="pred-jodis-label">Suggested Jodis</span>
+                                            <div class="pred-values font-sm" id="pred-jodis">--</div>
+                                            <span class="pred-hint" id="pred-jodis-hint">High probability doublets</span>
+                                        </div>
+                                        <div class="prediction-result-card glow-orange">
+                                            <span class="pred-label" id="pred-panas-label">Suggested Pana (Patti)</span>
+                                            <div class="pred-values font-sm" id="pred-panas">--</div>
+                                            <span class="pred-hint" id="pred-panas-hint">3-digit panels</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    
+                    <!-- Right Column: Digit Frequency Chart -->
+                    <div class="dashboard-col col-right">
+                        <!-- Digit Frequency Analysis Chart -->
+                        <div class="panel-card glass-card frequency-chart-card">
+                            <div class="card-glow"></div>
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-chart-simple text-secondary"></i> Digit Frequency Chart</h3>
+                                <p>Total distribution of digits 0-9 across Jodi results</p>
+                            </div>
+                            <div class="panel-body">
+                                <div class="chart-selection">
+                                    <button class="chart-tab-btn active" data-chart-target="jodi">Jodi (Total)</button>
+                                    <button class="chart-tab-btn" data-chart-target="open">Open Only</button>
+                                    <button class="chart-tab-btn" data-chart-target="close">Close Only</button>
+                                </div>
+                                <div class="chart-container" id="frequency-svg-container">
+                                    <!-- Render SVG Bar Chart dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Backtester Panel -->
+            <section id="section-backtester" class="content-section">
+                <div class="backtester-grid">
+                    <div class="panel-card glass-card backtester-controls">
+                        <div class="card-glow"></div>
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-flask text-accent"></i> Backtesting Simulator</h3>
+                            <p>Verify the accuracy of a formula against historical data before placing predictions.</p>
+                        </div>
+                        <div class="panel-body">
+                            <div class="form-group">
+                                <label for="backtest-formula"><i class="fa-solid fa-calculator"></i> Select Formula to Simulate</label>
+                                <select id="backtest-formula">
+                                    <option value="date_touch" selected>Date-wise Touch Scheme (Date digits + cuts)</option>
+                                    <option value="yesterday_sum">Yesterday's Open-Close Sum (OTC math)</option>
+                                    <option value="weekly_repeat">Weekly Repeat Pattern (Weekday line)</option>
+                                    <option value="panel_multiplier">Panel Digit Multiplier (Advanced panel calc)</option>
+                                    <option value="custom">Custom Formula Builder</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group hidden-field" id="backtest-custom-formula-group">
+                                <label for="backtest-custom-input"><i class="fa-solid fa-code"></i> Custom Formula Expression</label>
+                                <input type="text" id="backtest-custom-input" placeholder="e.g. (Open + Close) * 3 % 10" value="(Open + Close) * 2">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="backtest-depth"><i class="fa-solid fa-database"></i> Historical Depth (Draws to Test)</label>
+                                <select id="backtest-depth">
+                                    <option value="15">Last 15 draws</option>
+                                    <option value="30" selected>Last 30 draws</option>
+                                    <option value="50">Last 50 draws</option>
+                                </select>
+                            </div>
+
+                            <button id="run-backtest-btn" class="primary-btn w-100">
+                                <i class="fa-solid fa-play"></i> Run Simulation
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="panel-card glass-card backtester-results">
+                        <div class="card-glow"></div>
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-chart-line text-success"></i> Simulation Results</h3>
+                            <p>Win rate percentage of predictions matching actual results</p>
+                        </div>
+                        <div class="panel-body">
+                            <div class="simulation-idle" id="sim-idle-message">
+                                <i class="fa-solid fa-chart-pie sim-idle-icon"></i>
+                                <p>Select variables and run the simulation to check mathematical accuracy statistics.</p>
+                            </div>
+
+                            <div class="simulation-active-results hidden-field" id="sim-active-results">
+                                <div class="simulation-summary-card">
+                                    <span class="summary-title">Simulation Summary</span>
+                                    <div class="summary-details">
+                                        <div><strong>Tested Draws:</strong> <span id="sim-draws-count">0</span></div>
+                                        <div><strong>Market Analysed:</strong> <span id="sim-market-name">Kalyan</span></div>
+                                        <div><strong>Model:</strong> <span id="sim-model-name">Date-wise Touch</span></div>
+                                    </div>
+                                </div>
+
+                                <div class="accuracy-metrics-grid">
+                                    <div class="metric-progress-card">
+                                        <div class="radial-progress-container">
+                                            <svg width="120" height="120" viewBox="0 0 120 120" class="radial-progress-svg">
+                                                <circle cx="60" cy="60" r="50" class="progress-bg"></circle>
+                                                <circle cx="60" cy="60" r="50" class="progress-bar" id="progress-touch" stroke-dasharray="314.15" stroke-dashoffset="314.15"></circle>
+                                            </svg>
+                                            <div class="radial-text" id="text-touch">0%</div>
+                                        </div>
+                                        <span class="metric-label">Touch Digits (OTC) Match</span>
+                                        <span class="metric-sub">Any touch digit matches open/close</span>
+                                    </div>
+
+                                    <div class="metric-progress-card">
+                                        <div class="radial-progress-container">
+                                            <svg width="120" height="120" viewBox="0 0 120 120" class="radial-progress-svg">
+                                                <circle cx="60" cy="60" r="50" class="progress-bg"></circle>
+                                                <circle cx="60" cy="60" r="50" class="progress-bar" id="progress-single" stroke-dasharray="314.15" stroke-dashoffset="314.15"></circle>
+                                            </svg>
+                                            <div class="radial-text" id="text-single">0%</div>
+                                        </div>
+                                        <span class="metric-label">Primary Single Match</span>
+                                        <span class="metric-sub">Top calculated digit matches open/close</span>
+                                    </div>
+
+                                    <div class="metric-progress-card">
+                                        <div class="radial-progress-container">
+                                            <svg width="120" height="120" viewBox="0 0 120 120" class="radial-progress-svg">
+                                                <circle cx="60" cy="60" r="50" class="progress-bg"></circle>
+                                                <circle cx="60" cy="60" r="50" class="progress-bar" id="progress-jodi" stroke-dasharray="314.15" stroke-dashoffset="314.15"></circle>
+                                            </svg>
+                                            <div class="radial-text" id="text-jodi">0%</div>
+                                        </div>
+                                        <span class="metric-label">Jodi Match</span>
+                                        <span class="metric-sub">Predicted Jodi matches drawn Jodi</span>
+                                    </div>
+
+                                    <div class="metric-progress-card">
+                                        <div class="radial-progress-container">
+                                            <svg width="120" height="120" viewBox="0 0 120 120" class="radial-progress-svg">
+                                                <circle cx="60" cy="60" r="50" class="progress-bg"></circle>
+                                                <circle cx="60" cy="60" r="50" class="progress-bar" id="progress-pana" stroke-dasharray="314.15" stroke-dashoffset="314.15"></circle>
+                                            </svg>
+                                            <div class="radial-text" id="text-pana">0%</div>
+                                        </div>
+                                        <span class="metric-label">Pana (Patti) Match</span>
+                                        <span class="metric-sub">Predicted Pana matches open/close Pana</span>
+                                    </div>
+                                </div>
+
+                                <div class="backtest-explanation-box">
+                                    <h5><i class="fa-solid fa-circle-info"></i> Model Performance Insights</h5>
+                                    <p id="backtest-interpretation-text">
+                                        Running the backtester helps you determine if the formula has a statistical edge. 
+                                        A touch rate of >50% is standard since touch covers 4 digits, whereas Jodi and Pana matches are naturally rarer (Jodi has a 1% random probability, so any match above 1% indicates a calculated grouping effect).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Data Manager Panel -->
+            <section id="section-data-manager" class="content-section">
+                <div class="data-manager-grid">
+                    
+                    <!-- Form: Add Result -->
+                    <div class="panel-card glass-card">
+                        <div class="card-glow"></div>
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-circle-plus text-primary"></i> Add Daily Draw Result</h3>
+                            <p>Insert today's official values to update the charts and prediction engine.</p>
+                        </div>
+                        <div class="panel-body">
+                            <form id="add-result-form">
+                                <div class="form-group">
+                                    <label for="add-date"><i class="fa-regular fa-calendar"></i> Draw Date</label>
+                                    <input type="date" id="add-date" required>
+                                </div>
+
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="add-open-pana"><i class="fa-solid fa-arrow-right-to-bracket"></i> Open Pana</label>
+                                        <input type="text" id="add-open-pana" placeholder="e.g. 135" pattern="^[0-9]{3}$" maxlength="3" required>
+                                        <small class="form-hint">3 digits (0-9). Will auto-sort</small>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="add-close-pana"><i class="fa-solid fa-arrow-right-from-bracket"></i> Close Pana</label>
+                                        <input type="text" id="add-close-pana" placeholder="e.g. 246" pattern="^[0-9]{3}$" maxlength="3" required>
+                                        <small class="form-hint">3 digits (0-9). Will auto-sort</small>
+                                    </div>
+                                </div>
+
+                                <div class="auto-calculations-display">
+                                    <div class="calc-box">
+                                        <span class="calc-label">Calculated Jodi</span>
+                                        <span class="calc-val" id="calc-jodi">--</span>
+                                    </div>
+                                    <div class="calc-box">
+                                        <span class="calc-label">Open Single</span>
+                                        <span class="calc-val" id="calc-open-single">--</span>
+                                    </div>
+                                    <div class="calc-box">
+                                        <span class="calc-label">Close Single</span>
+                                        <span class="calc-val" id="calc-close-single">--</span>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="primary-btn w-100">
+                                    <i class="fa-solid fa-save"></i> Save Draw Record
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Table: Manage/Delete History -->
+                    <div class="panel-card glass-card edit-history-card">
+                        <div class="card-glow"></div>
+                        <div class="panel-header flex-header">
+                            <div>
+                                <h3><i class="fa-solid fa-sliders text-secondary"></i> Modify History Records</h3>
+                                <p>Edit or remove previously logged draw inputs</p>
+                            </div>
+                            <div style="display: flex; gap: 12px; align-items: center;">
+                                <div class="search-input-wrap" style="width: 200px;">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="chart-search-input" placeholder="Search by date...">
+                                </div>
+                                <button id="sync-online-manager-btn" class="primary-btn btn-sm">
+                                    <i class="fa-solid fa-rotate sync-icon"></i> Sync Live Results
+                                </button>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="history-table-container scrollable-large">
+                                <table class="history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Open Pana</th>
+                                            <th>Jodi</th>
+                                            <th>Close Pana</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="edit-table-body">
+                                        <!-- Populated via Javascript with Delete buttons -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast-notification" class="toast hidden-field">
+        <i class="fa-solid fa-circle-check toast-icon" id="toast-icon"></i>
+        <span class="toast-message" id="toast-message">Notification message here</span>
+    </div>
+
+    <!-- Javascript Entrypoint -->
+    <script src="app.js"></script>
+</body>
+</html>
